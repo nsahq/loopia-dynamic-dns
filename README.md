@@ -1,23 +1,47 @@
 # loopia-dynamic-dns
 
-DNS update script for loopia.se. Allows automatic update of a DNS record directly from a server, pc etc.
+DNS update script for loopia.se. Allows automatic update of a DNS record directly from a server, pc etc., and includes a Certbot DNS-01 hook for Let's Encrypt wildcard certificates.
 
 - [loopia-dynamic-dns](#loopia-dynamic-dns)
   - [Usage](#usage)
+    - [Dynamic DNS](#dynamic-dns)
+    - [Certbot DNS-01 hook](#certbot-dns-01-hook)
   - [Setup](#setup)
     - [Dependencies](#dependencies)
       - [Needed softwares](#needed-softwares)
       - [Step by step](#step-by-step)
   - [CONFIGURATION](#configuration)
+    - [Loopia API privileges](#loopia-api-privileges)
     - [Logging](#logging)
       - [Log levels](#log-levels)
     - [Configuration](#configuration-1)
 
 ## Usage
 
-```python
-Usage: python update.py
+### Dynamic DNS
+
+```bash
+python3 update.py
 ```
+
+### Certbot DNS-01 hook
+
+`certbot_dns_hook.py` reuses the same `config.yml` and logging setup to answer Let's Encrypt DNS-01 challenges (including wildcard certificates). Certbot sets `CERTBOT_DOMAIN` and `CERTBOT_VALIDATION` automatically when invoking the hooks.
+
+```bash
+sudo certbot certonly \
+  --manual \
+  --preferred-challenges dns \
+  --manual-auth-hook "/path/to/venv/bin/python3 /path/to/loopia-dynamic-dns/certbot_dns_hook.py auth" \
+  --manual-cleanup-hook "/path/to/venv/bin/python3 /path/to/loopia-dynamic-dns/certbot_dns_hook.py cleanup" \
+  -d example.com -d "*.example.com"
+```
+
+Optional CLI flags:
+
+- `--config PATH` — path to `config.yml` (default: `config.yml` alongside the script)
+- `--zone ZONE` — explicit Loopia DNS zone (auto-detected via `getDomains` if omitted)
+- `--wait SECONDS` — seconds to wait for DNS propagation after creating the TXT record (default: `60`)
 
 ## Setup
 
@@ -30,27 +54,27 @@ For anyone with some python experience this should be straight forward.
 
 #### Needed softwares
 
-- python3.x
+- python3.x (`certbot_dns_hook.py` requires Python 3.10+)
 
 #### Step by step
 
-1. Clone the repo or get the script files to your hard drive in 2ome other way
+1. Clone the repo or get the script files to your hard drive in some other way
 2. Install pre-requisite packages locally or in your virtual environment
 
-```python
+```bash
 pip install -r requirements.txt
 ```
 
-3. Make a copy of sampleconfig.yml and name it config.yml
+3. Make a copy of `sample-config.yml` and name it `config.yml`
 
 ```bash
 cp sample-config.yml config.yml
 ```
 
-4. Configure config.yml with your settings (see configuration section)
-5. Run script update.py
+4. Configure `config.yml` with your settings (see configuration section)
+5. Run script `update.py`
 
-```python
+```bash
 python3 update.py
 ```
 
@@ -59,14 +83,22 @@ python3 update.py
 The script in its current form uses a yaml file for housing configuration.
 A sample config has been provided and can be used as a base for your settings.
 
-Note! You have to create an API user in loopias "Kundzon" with atleast the following 4 privileges set:
+To update the base domain, simply put `'@'` as the subdomain, just as you would in any bind9 zone file.
 
-- getZoneRecords
-- addZoneRecords
-- updateZoneRecord
-- removeZoneRecord
+### Loopia API privileges
 
-To update the base domain, simply put '@' as the subdomain, just as you would in any bind9 zone file.
+You have to create an API user in Loopia's "Kundzon" with at least the following privileges set for `update.py`:
+
+- `getZoneRecords`
+- `addZoneRecord`
+- `updateZoneRecord`
+- `removeZoneRecord`
+
+If you also use `certbot_dns_hook.py`, add:
+
+- `getSubdomains`
+- `addSubdomain`
+- `getDomains` *(optional if you pass `--zone` explicitly)*
 
 ### Logging
 
@@ -75,7 +107,7 @@ As of now both file logging and stream logging (console) is added and can be ena
 
 ```yaml
 log_level_console: 10
-log_level_file: 0 
+log_level_file: 0
 log_file: application.log
 ```
 
@@ -98,6 +130,6 @@ log_level_console: 20
 
 ### Configuration
 
-The script will be looking for the file config.yml for its' settings.
+The script will be looking for the file `config.yml` for its settings.
 
-Copy or rename the sample-config.yml to config.yml and update with your own settings.
+Copy or rename `sample-config.yml` to `config.yml` and update with your own settings.
