@@ -87,15 +87,18 @@ To update the base domain, simply put `'@'` as the subdomain, just as you would 
 
 ### Loopia API privileges
 
-You have to create an API user in Loopia's "Kundzon" with at least the following privileges set for `update.py`:
+You have to create an API user in Loopia's "Kundzon" with the following privileges:
+
+For `update.py`:
 
 - `getZoneRecords`
 - `addZoneRecord`
 - `updateZoneRecord`
+- `removeZoneRecord` *(only needed if duplicate A records exist)*
+
+Additionally required for `certbot_dns_hook.py`:
+
 - `removeZoneRecord`
-
-If you also use `certbot_dns_hook.py`, add:
-
 - `getSubdomains`
 - `addSubdomain`
 - `getDomains` *(optional if you pass `--zone` explicitly)*
