@@ -1,5 +1,5 @@
 #!/bin/bash
 
 isort *.py
-black *.py --experimental-string-processing
+black *.py
 flake8 *.py
