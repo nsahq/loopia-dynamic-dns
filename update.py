@@ -10,6 +10,7 @@ By using this code, you take full responisbillity for your actions.
 The author have granted code access for educational purposes and is
 not liable for any missuse.
 """
+
 __author__ = "Jonas Werme"
 __copyright__ = "Copyright (c) 2021 Jonas Werme"
 __credits__: list = ["nsahq"]
